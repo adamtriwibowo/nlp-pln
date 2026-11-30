@@ -16,7 +16,7 @@ Proyek akhir mata kuliah Kecerdasan Artifisial, Magister Teknik Elektro. Selain 
 | 3 | Agen Pydantic AI, sitasi, mode agentik, API `/api/ask` | kode selesai dan diuji live; evaluasi generasi menunggu `qa.jsonl` |
 | 4 | Antarmuka web, viewer PDF, halaman review dan admin | selesai (e2e lulus). Admin dengan sidebar kiri: Ringkasan, Dokumen, Dataset, Uji pertanyaan, Evaluasi, Konfigurasi; halaman review menunggu item dari evaluasi |
 | 5 | Evaluasi final dan review ahli | belum |
-| 6 | Deploy VPS | belum |
+| 6 | Deploy VPS | berkas siap dan diuji lokal ([panduan](docs/DEPLOY.md)); belum dipasang di VPS |
 
 Rincian: [docs/PLAN.md](docs/PLAN.md).
 
@@ -32,7 +32,7 @@ frontend/   Next.js, styles/tokens.css
 data/       raw/ (PDF, tidak di-commit), processed/, eval/, manifest.yaml
 configs/    konfigurasi eksperimen B0, B1, B2, M1, M2, M3
 infra/      docker-compose.dev.yml, docker-compose.yml (produksi), Caddyfile
-docs/       PRD.md, PLAN.md, adr/, design/, dataset_card.md, eval_protocol.md
+docs/       PRD.md, PLAN.md, DEPLOY.md, adr/, design/, dataset_card.md, eval_protocol.md
 .claude/    subagent, skill, dan hook untuk Claude Code
 ```
 
@@ -64,6 +64,10 @@ Windows tanpa `make`: pakai `.\make.ps1 <target>` (target yang sama). `make lint
 
 Catatan Windows: gunakan `127.0.0.1`, bukan `localhost`, untuk koneksi DB; uvicorn dijalankan dengan `--loop none` (sudah ada di Makefile).
 
+## Deploy
+
+Docker Compose di satu VPS (Caddy HTTPS, web, API, PostgreSQL). Langkah, cadangan, dan pembaruan: [docs/DEPLOY.md](docs/DEPLOY.md). CI (lint, tes, build image) ada di `.github/workflows/ci.yml`.
+
 ## Konfigurasi
 
 Semua rahasia dan pilihan model ada di `.env` (lihat `.env.example`). Model LLM tidak di-hardcode. Hanya chunk dengan `api_allowed: true` yang boleh dikirim ke OpenRouter.
@@ -79,4 +83,4 @@ Aturan lengkap untuk Claude Code ada di [CLAUDE.md](CLAUDE.md).
 
 ## Dokumen
 
-- [PRD](docs/PRD.md) · [Rencana](docs/PLAN.md) · [ADR](docs/adr/) · [Desain UI](docs/design/)
+- [PRD](docs/PRD.md) · [Rencana](docs/PLAN.md) · [Deploy](docs/DEPLOY.md) · [ADR](docs/adr/) · [Desain UI](docs/design/)

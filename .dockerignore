@@ -1,0 +1,15 @@
+# Build context of backend/Dockerfile: only backend/ and configs/ are needed.
+# Allow-list, so .env, PDFs and runs/ can never end up in an image.
+*
+!backend/
+!configs/
+backend/.venv/
+backend/tests/
+backend/**/__pycache__/
+backend/**/*.pyc
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/.pytest_cache/
+backend/.env
+backend/.env.*
+backend/Dockerfile

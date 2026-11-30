@@ -6,6 +6,8 @@ import type { NextConfig } from "next";
 const apiOrigin = process.env.API_ORIGIN ?? "http://127.0.0.1:8010";
 
 const nextConfig: NextConfig = {
+  // Self-contained server for the Docker image only; local `next start` keeps the default.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   cacheComponents: true,
   partialPrefetching: true,
   async rewrites() {

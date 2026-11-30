@@ -1,33 +1,91 @@
-# Production skeleton (finalized in phase 6: Dockerfiles, healthchecks, security review).
+# Production stack: Caddy (HTTPS) -> web (Next.js) + api (FastAPI) -> db (PostgreSQL + pgvector).
+# Run from the repository root; see docs/DEPLOY.md:
+#   docker compose --env-file .env -f infra/docker-compose.yml up -d --build
+name: k2rag
+
+x-logging: &logging
+  driver: json-file
+  options: {max-size: "10m", max-file: "3"}
+
+x-database-url: &database-url postgresql+psycopg://k2:${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}@db:5432/k2rag
+
 services:
   caddy:
     image: caddy:2
     restart: unless-stopped
-    ports: ["80:80", "443:443"]
-    environment: [APP_DOMAIN]
-    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy_data:/data"]
-    depends_on: [web, api]
+    # the only service published to the internet
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?isi APP_DOMAIN di .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web: {condition: service_healthy}
+      api: {condition: service_healthy}
+    logging: *logging
+
   web:
+    image: k2rag-web
     build: ../frontend
     restart: unless-stopped
+    logging: *logging
+
   api:
-    build: ../backend
+    image: k2rag-api
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
     restart: unless-stopped
-    env_file: ../.env
+    env_file: ${ENV_FILE:-../.env}
+    environment:
+      # these override the development values that may be in .env
+      DATABASE_URL: *database-url
+      COOKIE_SECURE: ${PROD_COOKIE_SECURE:-true}
+      TRUST_PROXY: "true"
+      CORS_ORIGINS: https://${APP_DOMAIN}
+    volumes:
+      - ../data:/srv/data
+      - ../runs:/srv/runs
     depends_on:
       db: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    logging: *logging
+
+  # one-shot: apply Alembic migrations before the API starts
+  migrate:
+    image: k2rag-api
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    env_file: ${ENV_FILE:-../.env}
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      db: {condition: service_healthy}
+    logging: *logging
+
   db:
     image: pgvector/pgvector:pg17
     restart: unless-stopped
+    # no ports: PostgreSQL is reachable only inside the compose network
     environment:
       POSTGRES_USER: k2
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: k2rag
-    volumes: ["pgdata:/var/lib/postgresql/data"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U k2 -d k2rag"]
-      interval: 10s
-      retries: 10
+      # -h forces TCP, so the temporary server used during first initialisation is not "ready"
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U k2 -d k2rag"]
+      interval: 5s
+      retries: 20
+    logging: *logging
+
 volumes:
   caddy_data:
+  caddy_config:
   pgdata:

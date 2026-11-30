@@ -1,12 +1,23 @@
 {$APP_DOMAIN} {
-	encode zstd gzip
+	# compression would buffer the Server-Sent Events stream, so /api/ask is left alone
+	@compressible not path /api/ask
+	encode @compressible zstd gzip
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
 		Referrer-Policy strict-origin-when-cross-origin
+		-Server
 	}
 	handle /api/* {
-		reverse_proxy api:8000
+		# uploads are limited to 30 MB by the API; this stops larger bodies at the edge
+		request_body {
+			max_size 32MB
+		}
+		reverse_proxy api:8000 {
+			# stream Server-Sent Events from /api/ask without buffering
+			flush_interval -1
+		}
 	}
 	handle {
 		reverse_proxy web:3000

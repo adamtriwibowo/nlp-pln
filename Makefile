@@ -46,7 +46,7 @@ dev:
 	cd frontend && $(PNPM) dev
 
 up:
-	docker compose -f infra/docker-compose.yml up -d --build
+	docker compose --env-file .env -f infra/docker-compose.yml up -d --build
 
 gen-api:
 	cd frontend && $(PNPM) gen-api

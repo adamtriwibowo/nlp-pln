@@ -1,0 +1,13 @@
+node_modules/
+.next/
+public/pdfjs/
+test-results/
+playwright-report/
+e2e/
+# imports from e2e/, so Next's type check would fail with it present
+playwright.config.ts
+.env
+.env.*
+*.log
+*.tsbuildinfo
+Dockerfile

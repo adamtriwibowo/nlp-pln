@@ -29,7 +29,7 @@ switch ($Target) {
   "eval-gen"    { Run "backend" { uv run k2 eval-gen --config $Config --split $Split } }
   "dev"         { Start-Process -FilePath "uv" -ArgumentList "run uvicorn app.api.main:app --reload --port 8010 --loop none" -WorkingDirectory (Join-Path $root "backend")
                   Run "frontend" { Pnpm @("dev") } }
-  "up"          { docker compose -f (Join-Path $root "infra/docker-compose.yml") up -d --build }
+  "up"          { docker compose --env-file (Join-Path $root ".env") -f (Join-Path $root "infra/docker-compose.yml") up -d --build }
   "gen-api"     { Run "frontend" { Pnpm @("gen-api") } }
   "check-llm"   { Run "backend" { uv run k2 check-llm } }
   "list-models" { Run "backend" { uv run k2 list-models } }
