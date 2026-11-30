@@ -3,6 +3,30 @@
 Semua perintah di server dijalankan oleh pemilik. Isi `<IP>`, `<user>`, dan domain sesuai VPS Anda.
 Jangan menempelkan isi `.env`, token, atau kata sandi ke chat atau ke berkas yang di-commit.
 
+## Cara cepat (skrip)
+
+Setelah record **A** domain mengarah ke VPS (Ubuntu 24.04):
+
+1. Di laptop (PowerShell, dari folder repo, Docker Desktop menyala):
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\infra\kirim-ke-vps.ps1 -Ip <IP>
+   ```
+
+   Mengirim PDF, dump database, nama model, dan skrip pemasang. Kunci API dan token tidak dikirim.
+
+2. Di VPS sebagai `root`:
+
+   ```bash
+   bash ~/k2-upload/vps-setup.sh
+   ```
+
+   Skrip meminta domain dan kunci OpenRouter, membuat kata sandi serta token baru, mengatur Docker,
+   firewall, swap, cadangan harian, lalu memverifikasi. Aman dijalankan ulang: `.env` yang ada
+   dipertahankan dan database berisi tidak ditimpa.
+
+Bagian di bawah adalah langkah manual yang setara, serta cara memperbarui dan memulihkan.
+
 ## 0. Yang perlu disiapkan
 
 | Hal | Keterangan |
